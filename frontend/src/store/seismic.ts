@@ -1,15 +1,18 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
-import type { WaveformData, PhasePick, Station, SeismicEvent } from '../types'
+import type { WaveformData, PhasePick, Station, SeismicEvent, AnalysisReport } from '../types'
 
 export const useSeismicStore = defineStore('seismic', () => {
   const waveform = ref<WaveformData | null>(null)
   const picks = ref<PhasePick[]>([])
   const selectedStation = ref<Station | null>(null)
+  const selectedEvent = ref<SeismicEvent | null>(null)
   const staWindow = ref(1.0)
   const ltaWindow = ref(10.0)
   const threshold = ref(3.5)
   const isLoading = ref(false)
+  const isGeneratingReport = ref(false)
+  const report = ref<AnalysisReport | null>(null)
   const events = ref<SeismicEvent[]>([
     { id: '1', magnitude: 4.2, depth: 12.5, originTime: '2025-01-15T08:23:41Z', location: '四川雅安' },
     { id: '2', magnitude: 3.8, depth: 8.3, originTime: '2025-01-14T14:12:05Z', location: '云南大理' },
@@ -23,21 +26,23 @@ export const useSeismicStore = defineStore('seismic', () => {
     { id: 'STA04', name: 'HIA', latitude: 49.3, longitude: 119.7, elevation: 610 },
   ])
 
+  const canGenerateReport = computed(() => {
+    return waveform.value !== null && picks.value.length > 0 && selectedStation.value !== null
+  })
+
   function generateMockWaveform(): WaveformData {
-    const sr = 100  // sampling rate Hz
-    const duration = 60  // seconds
+    const sr = 100
+    const duration = 60
     const n = sr * duration
     const time = Array.from({ length: n }, (_, i) => i / sr)
     const bhz: number[] = [], bhn: number[] = [], bhe: number[] = []
 
     for (let i = 0; i < n; i++) {
       const t = time[i]
-      // Background noise
       let vz = (Math.random() - 0.5) * 0.02
       let ns = (Math.random() - 0.5) * 0.02
       let ew = (Math.random() - 0.5) * 0.02
 
-      // P-wave arrival at t=10s
       if (t > 10 && t < 18) {
         const amp = 0.8 * Math.exp(-(t - 12) * (t - 12) / 8)
         vz += amp * Math.sin(2 * Math.PI * 8 * t)
@@ -45,7 +50,6 @@ export const useSeismicStore = defineStore('seismic', () => {
         ew += amp * 0.3 * Math.sin(2 * Math.PI * 8 * t + 1.0)
       }
 
-      // S-wave arrival at t=22s
       if (t > 22 && t < 40) {
         const amp = 1.5 * Math.exp(-(t - 28) * (t - 28) / 30)
         vz += amp * 0.4 * Math.sin(2 * Math.PI * 4 * t)
@@ -53,7 +57,6 @@ export const useSeismicStore = defineStore('seismic', () => {
         ew += amp * Math.sin(2 * Math.PI * 4 * t + 0.8)
       }
 
-      // Surface waves at t=35s
       if (t > 35 && t < 55) {
         const amp = 2.0 * Math.exp(-(t - 42) * (t - 42) / 50)
         vz += amp * Math.sin(2 * Math.PI * 1.5 * t)
@@ -75,6 +78,9 @@ export const useSeismicStore = defineStore('seismic', () => {
       { id: 'p1', type: 'P', time: 10.2, confidence: 0.92, method: 'STA/LTA' },
       { id: 'p2', type: 'S', time: 22.5, confidence: 0.88, method: 'STA/LTA' },
     ]
+    selectedStation.value = stations.value[0]
+    selectedEvent.value = events.value[0]
+    report.value = null
   }
 
   function staLtaPicking(): PhasePick[] {
@@ -115,6 +121,7 @@ export const useSeismicStore = defineStore('seismic', () => {
 
   async function uploadAndAnalyze(file: File) {
     isLoading.value = true
+    report.value = null
     try {
       const formData = new FormData()
       formData.append('file', file)
@@ -131,9 +138,60 @@ export const useSeismicStore = defineStore('seismic', () => {
     }
   }
 
+  async function generateReport() {
+    if (!waveform.value || picks.value.length === 0 || !selectedStation.value) return
+
+    isGeneratingReport.value = true
+    report.value = null
+    try {
+      const eventToUse = selectedEvent.value || events.value[0]
+      const stationToUse = selectedStation.value
+
+      const reqBody = {
+        waveform: waveform.value,
+        picks: picks.value,
+        event: {
+          id: eventToUse.id,
+          magnitude: eventToUse.magnitude,
+          depth: eventToUse.depth,
+          originTime: eventToUse.originTime,
+          location: eventToUse.location
+        },
+        station: stationToUse,
+        processing_params: {
+          staWindow: staWindow.value,
+          ltaWindow: ltaWindow.value,
+          threshold: threshold.value
+        }
+      }
+
+      const resp = await fetch('/api/waveform/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reqBody)
+      })
+
+      if (resp.ok) {
+        const data = await resp.json()
+        if (data.success && data.report) {
+          report.value = data.report
+        }
+      }
+    } catch (e) {
+      console.error('Failed to generate report:', e)
+    } finally {
+      isGeneratingReport.value = false
+    }
+  }
+
+  function clearReport() {
+    report.value = null
+  }
+
   return {
-    waveform, picks, selectedStation, staWindow, ltaWindow, threshold,
-    isLoading, events, stations,
-    loadMockData, staLtaPicking, uploadAndAnalyze, generateMockWaveform
+    waveform, picks, selectedStation, selectedEvent, staWindow, ltaWindow, threshold,
+    isLoading, isGeneratingReport, report, events, stations, canGenerateReport,
+    loadMockData, staLtaPicking, uploadAndAnalyze, generateMockWaveform,
+    generateReport, clearReport
   }
 })
