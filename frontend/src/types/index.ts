@@ -31,8 +31,8 @@ export interface SeismicEvent {
 }
 
 export interface ArrivalSummary {
-  phase_type: string
-  arrival_time: number
+  phaseType: string
+  arrivalTime: number
   confidence: number
   method: string
   description: string
@@ -40,16 +40,16 @@ export interface ArrivalSummary {
 
 export interface StationSummary {
   station: Station
-  distance_deg?: number
+  distanceDeg?: number
   azimuth?: number
   arrivals: ArrivalSummary[]
 }
 
 export interface EventSummary {
   event: SeismicEvent
-  magnitude_class: string
-  depth_class: string
-  estimated_local_magnitude?: number
+  magnitudeClass: string
+  depthClass: string
+  estimatedLocalMagnitude?: number
 }
 
 export interface ReportConclusion {
@@ -60,21 +60,21 @@ export interface ReportConclusion {
 
 export interface WaveformQuality {
   snr: number
-  signal_duration: number
-  quality_level: 'excellent' | 'good' | 'fair' | 'poor'
+  signalDuration: number
+  qualityLevel: 'excellent' | 'good' | 'fair' | 'poor'
 }
 
 export interface AnalysisReport {
-  report_id: string
-  generated_at: string
-  event_summary: EventSummary
-  station_summary: StationSummary
+  reportId: string
+  generatedAt: string
+  eventSummary: EventSummary
+  stationSummary: StationSummary
   picks: PhasePick[]
-  s_p_interval?: number
-  estimated_distance_km?: number
-  waveform_quality: WaveformQuality
+  sPInterval?: number
+  estimatedDistanceKm?: number
+  waveformQuality: WaveformQuality
   conclusions: ReportConclusion[]
-  processing_params: {
+  processingParams: {
     staWindow: number
     ltaWindow: number
     threshold: number

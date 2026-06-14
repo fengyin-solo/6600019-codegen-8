@@ -1,17 +1,24 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
+from pydantic.alias_generators import to_camel
 from typing import List, Optional
-from datetime import datetime
 
 
-class PhasePick(BaseModel):
+class CamelCaseBase(BaseModel):
+    model_config = ConfigDict(
+        alias_generator=to_camel,
+        populate_by_name=True,
+    )
+
+
+class PhasePick(CamelCaseBase):
     id: str
-    type: str  # 'P' or 'S'
+    type: str
     time: float
     confidence: float
     method: str
 
 
-class Station(BaseModel):
+class Station(CamelCaseBase):
     id: str
     name: str
     latitude: float
@@ -19,7 +26,7 @@ class Station(BaseModel):
     elevation: float
 
 
-class SeismicEvent(BaseModel):
+class SeismicEvent(CamelCaseBase):
     id: str
     magnitude: float
     depth: float
@@ -27,7 +34,7 @@ class SeismicEvent(BaseModel):
     location: str
 
 
-class ArrivalSummary(BaseModel):
+class ArrivalSummary(CamelCaseBase):
     phase_type: str
     arrival_time: float
     confidence: float
@@ -35,33 +42,33 @@ class ArrivalSummary(BaseModel):
     description: str
 
 
-class StationSummary(BaseModel):
+class StationSummary(CamelCaseBase):
     station: Station
     distance_deg: Optional[float] = None
     azimuth: Optional[float] = None
     arrivals: List[ArrivalSummary]
 
 
-class EventSummary(BaseModel):
+class EventSummary(CamelCaseBase):
     event: SeismicEvent
     magnitude_class: str
     depth_class: str
     estimated_local_magnitude: Optional[float] = None
 
 
-class ReportConclusion(BaseModel):
+class ReportConclusion(CamelCaseBase):
     title: str
     content: str
-    priority: str  # 'high', 'medium', 'low'
+    priority: str
 
 
-class WaveformQuality(BaseModel):
+class WaveformQuality(CamelCaseBase):
     snr: float
     signal_duration: float
-    quality_level: str  # 'excellent', 'good', 'fair', 'poor'
+    quality_level: str
 
 
-class AnalysisReport(BaseModel):
+class AnalysisReport(CamelCaseBase):
     report_id: str
     generated_at: str
     event_summary: EventSummary

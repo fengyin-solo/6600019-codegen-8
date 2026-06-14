@@ -9,12 +9,12 @@
         </div>
         <div>
           <h2 class="text-lg font-bold text-cyan-400">地震波形分析报告</h2>
-          <p class="text-xs text-gray-500">报告编号: {{ report.report_id }}</p>
+          <p class="text-xs text-gray-500">报告编号: {{ report.reportId }}</p>
         </div>
       </div>
       <div class="text-right">
         <p class="text-xs text-gray-400">生成时间</p>
-        <p class="text-sm font-mono">{{ formatTime(report.generated_at) }}</p>
+        <p class="text-sm font-mono">{{ formatTime(report.generatedAt) }}</p>
       </div>
     </div>
 
@@ -27,29 +27,29 @@
         <div class="space-y-2 text-sm">
           <div class="flex justify-between">
             <span class="text-gray-400">事件位置</span>
-            <span class="font-medium">{{ report.event_summary.event.location }}</span>
+            <span class="font-medium">{{ report.eventSummary.event.location }}</span>
           </div>
           <div class="flex justify-between">
             <span class="text-gray-400">发震时刻</span>
-            <span class="font-mono text-sm">{{ formatTime(report.event_summary.event.originTime) }}</span>
+            <span class="font-mono text-sm">{{ formatTime(report.eventSummary.event.originTime) }}</span>
           </div>
           <div class="flex justify-between items-center">
             <span class="text-gray-400">震级</span>
             <div class="flex items-center gap-2">
-              <span class="text-xl font-bold text-red-400">M{{ report.event_summary.event.magnitude.toFixed(1) }}</span>
-              <span class="text-xs bg-red-500/20 text-red-400 px-2 py-0.5 rounded">{{ report.event_summary.magnitude_class }}</span>
+              <span class="text-xl font-bold text-red-400">M{{ report.eventSummary.event.magnitude.toFixed(1) }}</span>
+              <span class="text-xs bg-red-500/20 text-red-400 px-2 py-0.5 rounded">{{ report.eventSummary.magnitudeClass }}</span>
             </div>
           </div>
           <div class="flex justify-between">
             <span class="text-gray-400">震源深度</span>
             <div class="flex items-center gap-2">
-              <span class="font-medium">{{ report.event_summary.event.depth.toFixed(1) }} km</span>
-              <span class="text-xs bg-orange-500/20 text-orange-400 px-2 py-0.5 rounded">{{ report.event_summary.depth_class }}</span>
+              <span class="font-medium">{{ report.eventSummary.event.depth.toFixed(1) }} km</span>
+              <span class="text-xs bg-orange-500/20 text-orange-400 px-2 py-0.5 rounded">{{ report.eventSummary.depthClass }}</span>
             </div>
           </div>
-          <div v-if="report.event_summary.estimated_local_magnitude" class="flex justify-between">
+          <div v-if="report.eventSummary.estimatedLocalMagnitude" class="flex justify-between">
             <span class="text-gray-400">估算地方震级</span>
-            <span class="font-medium">ML {{ report.event_summary.estimated_local_magnitude.toFixed(1) }}</span>
+            <span class="font-medium">ML {{ report.eventSummary.estimatedLocalMagnitude.toFixed(1) }}</span>
           </div>
         </div>
       </div>
@@ -62,23 +62,23 @@
         <div class="space-y-2 text-sm">
           <div class="flex justify-between">
             <span class="text-gray-400">台站代码</span>
-            <span class="font-bold text-cyan-300">{{ report.station_summary.station.name }}</span>
+            <span class="font-bold text-cyan-300">{{ report.stationSummary.station.name }}</span>
           </div>
           <div class="flex justify-between">
             <span class="text-gray-400">台站坐标</span>
-            <span class="font-mono text-sm">{{ report.station_summary.station.latitude.toFixed(3) }}°N, {{ report.station_summary.station.longitude.toFixed(3) }}°E</span>
+            <span class="font-mono text-sm">{{ report.stationSummary.station.latitude.toFixed(3) }}°N, {{ report.stationSummary.station.longitude.toFixed(3) }}°E</span>
           </div>
           <div class="flex justify-between">
             <span class="text-gray-400">海拔</span>
-            <span class="font-medium">{{ report.station_summary.station.elevation }} m</span>
+            <span class="font-medium">{{ report.stationSummary.station.elevation }} m</span>
           </div>
-          <div v-if="report.station_summary.distance_deg" class="flex justify-between">
+          <div v-if="report.stationSummary.distanceDeg" class="flex justify-between">
             <span class="text-gray-400">震中距</span>
-            <span class="font-medium">{{ report.station_summary.distance_deg.toFixed(3) }}° ({{ report.estimated_distance_km?.toFixed(1) }} km)</span>
+            <span class="font-medium">{{ report.stationSummary.distanceDeg.toFixed(3) }}° ({{ report.estimatedDistanceKm?.toFixed(1) }} km)</span>
           </div>
-          <div v-if="report.station_summary.azimuth" class="flex justify-between">
+          <div v-if="report.stationSummary.azimuth" class="flex justify-between">
             <span class="text-gray-400">方位角</span>
-            <span class="font-medium">{{ report.station_summary.azimuth.toFixed(1) }}°</span>
+            <span class="font-medium">{{ report.stationSummary.azimuth.toFixed(1) }}°</span>
           </div>
         </div>
       </div>
@@ -101,11 +101,11 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="arr in report.station_summary.arrivals" :key="arr.phase_type" class="border-b border-gray-700/50 hover:bg-gray-700/30">
+            <tr v-for="arr in report.stationSummary.arrivals" :key="arr.phaseType" class="border-b border-gray-700/50 hover:bg-gray-700/30">
               <td class="py-2 px-3">
-                <span :class="arr.phase_type === 'P' ? 'text-red-400' : 'text-blue-400'" class="font-bold">{{ arr.phase_type }} 波</span>
+                <span :class="arr.phaseType === 'P' ? 'text-red-400' : 'text-blue-400'" class="font-bold">{{ arr.phaseType }} 波</span>
               </td>
-              <td class="py-2 px-3 font-mono">{{ arr.arrival_time.toFixed(2) }} s</td>
+              <td class="py-2 px-3 font-mono">{{ arr.arrivalTime.toFixed(2) }} s</td>
               <td class="py-2 px-3">
                 <div class="flex items-center gap-2">
                   <div class="w-20 h-2 bg-gray-700 rounded-full overflow-hidden">
@@ -120,12 +120,12 @@
           </tbody>
         </table>
       </div>
-      <div v-if="report.s_p_interval" class="mt-3 pt-3 border-t border-gray-700 flex items-center justify-between">
+      <div v-if="report.sPInterval" class="mt-3 pt-3 border-t border-gray-700 flex items-center justify-between">
         <span class="text-gray-400 text-sm">S-P 到时差</span>
         <div class="flex items-center gap-3">
-          <span class="font-bold text-cyan-300">{{ report.s_p_interval.toFixed(2) }} s</span>
+          <span class="font-bold text-cyan-300">{{ report.sPInterval.toFixed(2) }} s</span>
           <span class="text-xs text-gray-500">→ 估算震中距</span>
-          <span class="font-bold text-green-400">{{ report.estimated_distance_km?.toFixed(1) }} km</span>
+          <span class="font-bold text-green-400">{{ report.estimatedDistanceKm?.toFixed(1) }} km</span>
         </div>
       </div>
     </div>
@@ -137,18 +137,18 @@
       </div>
       <div class="grid grid-cols-3 gap-4">
         <div class="text-center">
-          <div class="text-3xl font-bold text-green-400">{{ report.waveform_quality.snr.toFixed(1) }}</div>
+          <div class="text-3xl font-bold text-green-400">{{ report.waveformQuality.snr.toFixed(1) }}</div>
           <div class="text-xs text-gray-400 mt-1">信噪比 (dB)</div>
           <div class="mt-2 w-full h-2 bg-gray-700 rounded-full overflow-hidden">
-            <div :class="getQualityColor(report.waveform_quality.quality_level)" class="h-full rounded-full transition-all" :style="{ width: Math.min(report.waveform_quality.snr * 10, 100) + '%' }"></div>
+            <div :class="getQualityColor(report.waveformQuality.qualityLevel)" class="h-full rounded-full transition-all" :style="{ width: Math.min(report.waveformQuality.snr * 10, 100) + '%' }"></div>
           </div>
         </div>
         <div class="text-center">
-          <div class="text-3xl font-bold text-cyan-400">{{ report.waveform_quality.signal_duration.toFixed(1) }}</div>
+          <div class="text-3xl font-bold text-cyan-400">{{ report.waveformQuality.signalDuration.toFixed(1) }}</div>
           <div class="text-xs text-gray-400 mt-1">信号持续时间 (s)</div>
         </div>
         <div class="text-center">
-          <div :class="getQualityTextClass(report.waveform_quality.quality_level)" class="text-xl font-bold capitalize">{{ getQualityLabel(report.waveform_quality.quality_level) }}</div>
+          <div :class="getQualityTextClass(report.waveformQuality.qualityLevel)" class="text-xl font-bold capitalize">{{ getQualityLabel(report.waveformQuality.qualityLevel) }}</div>
           <div class="text-xs text-gray-400 mt-1">质量等级</div>
         </div>
       </div>
@@ -178,9 +178,9 @@
 
     <div class="mt-5 pt-4 border-t border-gray-700 flex items-center justify-between text-xs text-gray-500">
       <div class="flex items-center gap-4">
-        <span>STA 窗口: {{ report.processing_params.staWindow.toFixed(1) }}s</span>
-        <span>LTA 窗口: {{ report.processing_params.ltaWindow.toFixed(1) }}s</span>
-        <span>触发阈值: {{ report.processing_params.threshold.toFixed(1) }}</span>
+        <span>STA 窗口: {{ report.processingParams.staWindow.toFixed(1) }}s</span>
+        <span>LTA 窗口: {{ report.processingParams.ltaWindow.toFixed(1) }}s</span>
+        <span>触发阈值: {{ report.processingParams.threshold.toFixed(1) }}</span>
       </div>
       <span>地震波形分析系统 v1.0</span>
     </div>
@@ -202,8 +202,25 @@ const sortedConclusions = computed(() => {
   )
 })
 
-function formatTime(isoString: string): string {
-  const date = new Date(isoString)
+function formatTime(isoString: string | undefined | null): string {
+  if (!isoString || typeof isoString !== 'string' || isoString.trim() === '') {
+    return '--'
+  }
+  const trimmed = isoString.trim()
+  let date: Date
+  if (trimmed.includes('T') || trimmed.includes('-')) {
+    date = new Date(trimmed)
+  } else {
+    const parsedNum = Number(trimmed)
+    if (!isNaN(parsedNum) && parsedNum > 0) {
+      date = new Date(parsedNum)
+    } else {
+      return '--'
+    }
+  }
+  if (isNaN(date.getTime())) {
+    return '--'
+  }
   return date.toLocaleString('zh-CN', {
     year: 'numeric',
     month: '2-digit',

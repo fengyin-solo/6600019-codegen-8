@@ -314,4 +314,4 @@ def generate_analysis_report(
         processing_params=processing_params
     )
 
-    return report.model_dump()
+    return report.model_dump(by_alias=True)
